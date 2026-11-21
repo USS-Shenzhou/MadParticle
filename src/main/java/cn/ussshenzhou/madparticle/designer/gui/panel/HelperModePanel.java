@@ -35,7 +35,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import org.lwjgl.glfw.GLFW;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -332,15 +331,16 @@ public class HelperModePanel extends TPanel {
             return true;
         }
         if (isInWild(event.x(), event.y())) {
-            if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
                 var scale = mc.getWindow().getGuiScale();
-                InputConstants.grabOrReleaseMouse(mc.getWindow(), 212995, event.x() * scale, event.y() * scale);
+
+                InputConstants.grabMouse(mc.getWindow(), event.x() * scale, event.y() * scale);
                 mc.mouseHandler.setIgnoreFirstMove();
                 mc.mouseHandler.mouseGrabbed = true;
                 return true;
             }
         }
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT && mc.mouseHandler.isMouseGrabbed()) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && mc.mouseHandler.isMouseGrabbed()) {
             mc.mouseHandler.releaseMouse();
             return true;
         }

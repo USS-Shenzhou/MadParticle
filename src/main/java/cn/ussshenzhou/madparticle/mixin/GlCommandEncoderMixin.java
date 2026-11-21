@@ -1,27 +1,9 @@
 package cn.ussshenzhou.madparticle.mixin;
 
-import cn.ussshenzhou.madparticle.particle.render.ModRenderPipelines;
-import com.mojang.blaze3d.opengl.GlCommandEncoder;
-import com.mojang.blaze3d.opengl.GlConst;
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.pipeline.BlendFunction;
-import com.mojang.blaze3d.pipeline.ColorTargetState;
-import com.mojang.blaze3d.pipeline.DepthStencilState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
-import org.jspecify.annotations.Nullable;
-import org.lwjgl.opengl.ARBDrawBuffersBlend;
-import org.lwjgl.opengl.GL33C;
-import org.lwjgl.opengl.GL40;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-@Mixin(GlCommandEncoder.class)
+//@Mixin(GlCommandEncoder.class)
 public class GlCommandEncoderMixin {
 
-    @Shadow
+    /*@Shadow
     @Nullable
     public RenderPipeline lastPipeline;
 
@@ -90,5 +72,5 @@ public class GlCommandEncoderMixin {
             }
             ci.cancel();
         }
-    }
+    }*/
 }

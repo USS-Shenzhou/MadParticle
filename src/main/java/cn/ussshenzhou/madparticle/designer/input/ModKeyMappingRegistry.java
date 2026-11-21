@@ -15,7 +15,6 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.neoforged.bus.api.SubscribeEvent;
-import org.lwjgl.glfw.GLFW;
 
 /**
  * @author USS_Shenzhou
@@ -27,11 +26,11 @@ public class ModKeyMappingRegistry {
 
     public static final KeyMapping CALL_OUT_DESIGNER = new KeyMapping(
             "key.mp.call_de", KeyConflictContext.UNIVERSAL, KeyModifier.ALT,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_M, CATEGORY
     );
     public static final KeyMapping CLEAR_DESIGNER = new KeyMapping(
             "key.mp.clear_de", KeyConflictContext.UNIVERSAL, KeyModifier.CONTROL,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, CATEGORY
+            InputConstants.Type.KEYBOARD, InputConstants.KEY_M, CATEGORY
     );
 
     @SubscribeEvent

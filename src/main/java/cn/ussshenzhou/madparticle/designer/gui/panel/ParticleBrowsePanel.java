@@ -26,7 +26,7 @@ public class ParticleBrowsePanel extends TVerticalScrollContainer {
     private float r = 1, g = 1, b = 1;
 
     public ParticleBrowsePanel() {
-        VanillaRegistries.createLookup().lookup(BuiltInRegistries.PARTICLE_TYPE.key()).ifPresent(particleTypeRegistryLookup -> {
+        VanillaRegistries.createWorldLookup().lookup(BuiltInRegistries.PARTICLE_TYPE.key()).ifPresent(particleTypeRegistryLookup -> {
             particleTypeRegistryLookup.listElements().forEach(particleTypeRef -> {
                 var preview = new ParticlePreview(particleTypeRef.key().identifier());
                 if (preview.spriteSet != null) {

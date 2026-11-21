@@ -40,7 +40,7 @@ public class SimpleRenderer {
                 depth,
                 OptionalDouble.empty());
         try (pass; cameraUbo) {
-            pass.setPipeline(pipeline);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
             prepareUniformSampler(pass, mc, cameraUbo, dynamicUbo);
             manager.tickVBO.getCurrent().bind(0, pass);
             var ebo = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
@@ -60,7 +60,7 @@ public class SimpleRenderer {
                 .putVec4((float) cameraPos.x, (float) cameraPos.y, (float) cameraPos.z, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
         pass.setUniform("CameraCorrection", manager.cameraCorrectionUbo.currentBuffer());
         var texture = mc.getTextureManager().getTexture(manager.usingAtlas);
-        pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-        pass.bindTexture("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+        pass.setUniform("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 }

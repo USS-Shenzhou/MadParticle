@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.commands.RenderPassDescriptor;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
@@ -31,8 +32,8 @@ public class OitRenderer {
     public OitRenderer(NeoInstancedRenderManager manager) {
         this.manager = manager;
         var mainTarget = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        this.accum = new TextureTarget("MadParticle OIT accum", mainTarget.width, mainTarget.height, false, false, GpuFormat.RGBA16_FLOAT);
-        this.reveal = new TextureTarget("MadParticle OIT reveal", mainTarget.width, mainTarget.height, false, false, GpuFormat.R16_UNORM);
+        this.accum = new TextureTarget("MadParticle OIT accum", mainTarget.width, mainTarget.height, GpuFormat.RGBA16_FLOAT, null);
+        this.reveal = new TextureTarget("MadParticle OIT reveal", mainTarget.width, mainTarget.height, GpuFormat.R16_UNORM, null);
         this.vbo = RenderSystem.getDevice().createBuffer(() -> "MadParticle OIT Post VBO", GpuBuffer.USAGE_MAP_WRITE | GpuBuffer.USAGE_VERTEX, 120);
         try (var mappedVbo = vbo.map(false, true)) {
             var buf = mappedVbo.data();
@@ -64,14 +65,15 @@ public class OitRenderer {
         var dynamicUbo = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 
         var mc = Minecraft.getInstance();
-        var descriptor = RenderPassDescriptor.create(() -> "MadParticle OIT 0")
+        var descriptor = RenderPassDescriptor.builder(() -> "MadParticle OIT 0")
                 .withColorAttachment(accum.getColorTextureView(), Optional.of(new Vector4f(0, 0, 0, 0)))
                 .withColorAttachment(reveal.getColorTextureView(), Optional.of(new Vector4f(1, 0, 0, 0)))
                 .withDepthAttachment(depth)
-                .withRenderArea(new RenderPass.RenderArea(0, 0, color.getWidth(0), color.getHeight(0)));
+                .withRenderArea(new RenderPass.RenderArea(0, 0, color.getWidth(0), color.getHeight(0)))
+                .build();
         var pass = encoder.createRenderPass(descriptor);
         try (pass; cameraUbo) {
-            pass.setPipeline(ModRenderPipelines.INSTANCED_OIT);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(ModRenderPipelines.INSTANCED_OIT));
             manager.simpleRenderer.prepareUniformSampler(pass, mc, cameraUbo, dynamicUbo);
             manager.tickVBO.getCurrent().bind(0, pass);
             var ebo = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
@@ -89,7 +91,7 @@ public class OitRenderer {
                 depth,
                 OptionalDouble.empty());
         try (pass) {
-            pass.setPipeline(ModRenderPipelines.INSTANCED_OIT_POST);
+            pass.setPipeline(RenderSystem.getCompiledPipeline(ModRenderPipelines.INSTANCED_OIT_POST));
             prepareUniformSampler(pass);
             pass.setVertexBuffer(0, vbo.slice());
             var ebo = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
@@ -99,7 +101,7 @@ public class OitRenderer {
     }
 
     void prepareUniformSampler(RenderPass pass) {
-        pass.bindTexture("accum", accum.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
-        pass.bindTexture("reveal", reveal.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        pass.setUniform("accum", accum.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+        pass.setUniform("reveal", reveal.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 }

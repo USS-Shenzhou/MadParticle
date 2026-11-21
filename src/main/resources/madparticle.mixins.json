@@ -15,7 +15,6 @@
     "AbstractCommandBlockEditScreenMixin",
     "ClientLevelMixin",
     "EditBoxAccessor",
-    "GlCommandEncoderMixin",
     "ParticleEngineAccessor",
     "ParticleEngineMixin",
     "QuadParticleGroupMixin",

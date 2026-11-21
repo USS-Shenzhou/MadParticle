@@ -21,7 +21,6 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
-
 import java.util.Random;
 
 import static cn.ussshenzhou.madparticle.particle.enums.MetaKeys.*;
@@ -41,7 +40,7 @@ public class AddParticleHelperS {
         if (server == null) {
             return;
         }
-        source = new CommandSourceStack(server, new Vec3(0, 0, 0), Vec2.ZERO, level, PermissionSet.ALL_PERMISSIONS, "Server", Component.literal("Server"), server, null);
+        source = new CommandSourceStack(server, new Vec3(0, 0, 0), Vec2.ZERO, level, PermissionSet.ALL_PERMISSIONS, Component.literal("Server"), server);
         server.getCommands().performPrefixedCommand(source, command);
     }
 

@@ -9,10 +9,13 @@ import cn.ussshenzhou.t88.gui.util.HorizontalAlignment;
 import cn.ussshenzhou.t88.gui.util.LayoutHelper;
 import cn.ussshenzhou.t88.gui.widegt.TButton;
 import cn.ussshenzhou.t88.gui.widegt.TLabel;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
+
+import java.net.URI;
 
 /**
  * @author USS_Shenzhou
@@ -28,7 +31,7 @@ public class WelcomeScreen extends TScreen {
     ));
     private final TLabel text2 = new TLabel(Component.translatable("gui.mp.wel.text2"));
     private final TLabelButton text3 = new TLabelButton(Component.translatable("gui.mp.wel.text3"),
-            pButton -> Util.getPlatform().openUri(LINK)
+            pButton -> Blaze3D.openUri(URI.create(LINK))
     );
     private final TButton ok = new TButton(Component.translatable("gui.mp.wel.ok"), pButton -> {
         this.onClose(true);

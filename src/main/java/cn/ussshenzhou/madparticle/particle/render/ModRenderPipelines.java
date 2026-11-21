@@ -34,7 +34,8 @@ public class ModRenderPipelines {
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
             .withBindGroupLayout(CAMERA_CORRECTION)
             .withBindGroupLayout(BindGroupLayouts.FOG)
-            .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
+            .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+            .withBindGroupLayout(BindGroupLayouts.PROJECTION)
 
             .withVertexBinding(0, INSTANCED_VERTEX_FORMAT)
 
@@ -76,8 +77,8 @@ public class ModRenderPipelines {
             .addAttribute("UV0", GpuFormat.RG32_FLOAT)
             .build();
 
-    public static final BindGroupLayout ACCUM = BindGroupLayout.builder().withSampler("accum").build();
-    public static final BindGroupLayout REVEAL = BindGroupLayout.builder().withSampler("reveal").build();
+    public static final BindGroupLayout ACCUM = BindGroupLayout.builder().withUniform("accum", UniformType.COMBINED_IMAGE_SAMPLER).build();
+    public static final BindGroupLayout REVEAL = BindGroupLayout.builder().withUniform("reveal", UniformType.COMBINED_IMAGE_SAMPLER).build();
 
     public static final RenderPipeline INSTANCED_OIT_POST = RenderPipelines.register(
             RenderPipeline.builder()

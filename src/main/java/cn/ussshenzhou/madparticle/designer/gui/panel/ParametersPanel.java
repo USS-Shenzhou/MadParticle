@@ -199,7 +199,7 @@ public class ParametersPanel extends TVerticalScrollContainer {
 
     public void init1() {
         ((ArgumentSuggestionsDispatcher<ParticleOptions>) target.getComponent().getEditBox().getDispatcher())
-                .register(Commands.argument("p", ParticleArgument.particle(Commands.createValidationContext(VanillaRegistries.createLookup()))));
+                .register(Commands.argument("p", ParticleArgument.particle(Commands.createValidationContext(VanillaRegistries.createWorldLookup()))));
         target.getComponent().getEditBox().setMaxLength(255);
         tryDefault.setOnPress(b -> tryFillDefault());
         this.addAll(target, tryDefault);
@@ -429,7 +429,7 @@ public class ParametersPanel extends TVerticalScrollContainer {
 
     protected void tryFillDefault() {
         ArgumentSuggestionsDispatcher<ParticleOptions> dispatcher = new ArgumentSuggestionsDispatcher<>();
-        dispatcher.register(Commands.argument("particle", ParticleArgument.particle(Commands.createValidationContext(VanillaRegistries.createLookup()))));
+        dispatcher.register(Commands.argument("particle", ParticleArgument.particle(Commands.createValidationContext(VanillaRegistries.createWorldLookup()))));
         CommandSourceStack sourceStack = ClientCommandHandler.getSource();
         String value = target.getComponent().getEditBox().getValue();
         ParseResults<CommandSourceStack> parseResults = dispatcher.parse(value, sourceStack);

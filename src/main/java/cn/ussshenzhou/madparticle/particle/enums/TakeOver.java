@@ -71,7 +71,7 @@ public enum TakeOver implements ITranslatable {
             FallingDustParticle.class,
             WakeParticle.class,
             FlameParticle.class,
-            SoulParticle.class,
+            EmissiveRisingParticle.class,
             SculkChargeParticle.class,
             SculkChargePopParticle.class,
             LargeSmokeParticle.class,
@@ -118,7 +118,7 @@ public enum TakeOver implements ITranslatable {
             FallingDustParticle.class,
             WakeParticle.class,
             FlameParticle.class,
-            SoulParticle.class,
+            EmissiveRisingParticle.class,
             SculkChargeParticle.class,
             SculkChargePopParticle.class,
             LargeSmokeParticle.class,
@@ -139,7 +139,7 @@ public enum TakeOver implements ITranslatable {
     @SuppressWarnings("unchecked")
     public static final HashSet<Class<? extends SingleQuadParticle>> RENDER_CUSTOM_LIGHT = Sets.newHashSet(
             FlameParticle.class,
-            SoulParticle.class,
+            EmissiveRisingParticle.class,
             SculkChargeParticle.class,
             SculkChargePopParticle.class,
             LavaParticle.class,

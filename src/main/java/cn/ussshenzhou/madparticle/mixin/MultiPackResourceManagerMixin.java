@@ -8,6 +8,7 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.FallbackResourceManager;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
 import net.minecraft.server.packs.resources.Resource;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,7 +20,6 @@ import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Map;
-import java.util.function.Predicate;
 
 /**
  * @author USS_Shenzhou
@@ -32,8 +32,8 @@ public class MultiPackResourceManagerMixin {
     private Map<String, FallbackResourceManager> namespacedManagers;
 
     @Inject(method = "listResources", at = @At("RETURN"))
-    private void madParticleFakeResourceJson(String pPath, Predicate<Identifier> pFilter, CallbackInfoReturnable<Map<Identifier, Resource>> cir) {
-        if (!"particles".equals(pPath)) {
+    private void madParticleFakeResourceJson(String directory, ResourceManager.Selector selector, CallbackInfoReturnable<Map<Identifier, Resource>> cir) {
+        if (!"particles".equals(directory)) {
             return;
         }
         Map<Identifier, Resource> map = cir.getReturnValue();
@@ -57,8 +57,8 @@ public class MultiPackResourceManagerMixin {
     }
 
     @Inject(method = "listResources", at = @At("RETURN"))
-    private void madParticleCustomTexture(String pPath, Predicate<Identifier> pFilter, CallbackInfoReturnable<Map<Identifier, Resource>> cir) {
-        if (!"textures/particle".equals(pPath)) {
+    private void madParticleCustomTexture(String directory, ResourceManager.Selector selector, CallbackInfoReturnable<Map<Identifier, Resource>> cir) {
+        if (!"textures/particle".equals(directory)) {
             return;
         }
         Map<Identifier, Resource> map = cir.getReturnValue();

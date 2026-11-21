@@ -1,9 +1,8 @@
-#version 400
-//fma require 400
+#version 410
 
-#moj_import <minecraft:fog.glsl>
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+#include <minecraft:fog.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
 
 //-----per tick update-----
 //single float
@@ -26,10 +25,10 @@ layout(std140) uniform CameraCorrection {
     vec4 CamXYZPartialTick;
 };
 
-out float sphericalVertexDistance;
-out float cylindricalVertexDistance;
-out vec2 texCoord0;
-out vec4 vertexColor;
+layout(location = 0) out float sphericalVertexDistance;
+layout(location = 1) out float cylindricalVertexDistance;
+layout(location = 2) out vec2 texCoord0;
+layout(location = 3) out vec4 vertexColor;
 
 const vec4 UV_CONTROL[4] = vec4[4](
         vec4(0, 1, 0, 1),
@@ -67,10 +66,10 @@ void main() {
     //matrix4fSingle.rotateZ(roll);
     m = rotateZ(xyzRoll.w, m);
 
-    gl_Position = ProjMat * ModelViewMat * m * RELATIVE[gl_VertexID];
+    gl_Position = ProjMat * ModelViewMat * m * RELATIVE[gl_VertexIndex];
     sphericalVertexDistance = fog_spherical_distance(pos);
     cylindricalVertexDistance = fog_cylindrical_distance(pos);
-    vec4 uvControl = UV_CONTROL[gl_VertexID];
+    vec4 uvControl = UV_CONTROL[gl_VertexIndex];
     texCoord0 = vec2(dot(instanceUV.xy, uvControl.xy), dot(instanceUV.zw, uvControl.zw));
     ivec2 uv2 = ivec2(instanceUV2 & 0xfu, (instanceUV2 >> 4) & 0xfu);
     vertexColor = vec4(instanceColor.xyz * sizeExtraLight.y, instanceColor.w * smoothstep(0.0, 0.5, length(pos))) * texelFetch(Sampler2, uv2, 0);

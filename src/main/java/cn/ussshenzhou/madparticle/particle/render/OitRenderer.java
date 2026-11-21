@@ -61,7 +61,7 @@ public class OitRenderer {
     @SuppressWarnings("DataFlowIssue")
     void doRender0(GpuTextureView color, GpuTextureView depth) {
         var encoder = RenderSystem.getDevice().createCommandEncoder();
-        var cameraUbo = manager.cameraCorrectionUbo.currentBuffer().map(false, true);
+        manager.prepareCameraUbo();
         var dynamicUbo = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f());
 
         var mc = Minecraft.getInstance();
@@ -72,9 +72,9 @@ public class OitRenderer {
                 .withRenderArea(new RenderPass.RenderArea(0, 0, color.getWidth(0), color.getHeight(0)))
                 .build();
         var pass = encoder.createRenderPass(descriptor);
-        try (pass; cameraUbo) {
+        try (pass) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(ModRenderPipelines.INSTANCED_OIT));
-            manager.simpleRenderer.prepareUniformSampler(pass, mc, cameraUbo, dynamicUbo);
+            manager.prepareUniformSampler(pass, dynamicUbo);
             manager.tickVBO.getCurrent().bind(0, pass);
             var ebo = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
             pass.setIndexBuffer(ebo.getBuffer(6).slice(0, 6).buffer(), ebo.type());

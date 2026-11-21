@@ -1,9 +1,9 @@
-#version 400
+#version 410
 
 uniform sampler2D accum;
 uniform sampler2D reveal;
 
-out vec4 fragColor;
+layout(location = 0) out vec4 fragColor;
 
 const float EPSILON = 0.00001f;
 

@@ -8,8 +8,13 @@ import cn.ussshenzhou.madparticle.particle.enums.TranslucentMethod;
 import cn.ussshenzhou.madparticle.util.LightCache;
 import cn.ussshenzhou.madparticle.util.MemoryUtil;
 import cn.ussshenzhou.t88.config.ConfigHelper;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+import com.mojang.renderpearl.api.commands.RenderPass;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;
@@ -135,11 +140,15 @@ public class NeoInstancedRenderManager {
     }
 
     @SubscribeEvent
-    public static void renderAtLast(RenderLevelStageEvent.AfterTranslucentParticles event) {
+    public static void renderAtLast(RenderLevelStageEvent.AfterLevel event) {
         if (cn.ussshenzhou.madparticle.MadParticle.irisOn) {
             return;
         }
+        var modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushMatrix();
+        modelViewStack.mul(event.getModelViewMatrix());
         forEach(NeoInstancedRenderManager::render);
+        modelViewStack.popMatrix();
     }
 
     @SubscribeEvent
@@ -187,73 +196,6 @@ public class NeoInstancedRenderManager {
     public void clear() {
         amount = 0;
     }
-
-    //public CompletableFuture<Void> postUpdate(MultiThreadedEqualObjectOpenHashSetQueue<Particle> particles) {
-    //    updateTickVBOTask = executeUpdate(particles, this::updateTickVBOInternal, tickVBO);
-    //    return updateTickVBOTask;
-    //}
-
-    //void updateTickVBOInternal(ObjectOpenHashSet<SingleQuadParticle> particles, int index, long tickVBOAddress, @Deprecated float partialTicks) {
-    //    long start = tickVBOAddress + (long) index * TICK_VBO_SIZE;
-    //    for (SingleQuadParticle particle : particles) {
-    //        if (particle.removed) {
-    //            MemoryUtil.zero(start, TICK_VBO_SIZE);
-    //            index++;
-    //            start += TICK_VBO_SIZE;
-    //            continue;
-    //        }
-    //        //xyz roll
-    //        MemoryUtil.memPutFloat(start, (float) particle.x);
-    //        MemoryUtil.memPutFloat(start + 4, (float) particle.y);
-    //        MemoryUtil.memPutFloat(start + 8, (float) particle.z);
-    //        MemoryUtil.memPutFloat(start + 12, particle.roll);
-    //        //prev xyz roll
-    //        MemoryUtil.memPutFloat(start + 16, (float) particle.xo);
-    //        MemoryUtil.memPutFloat(start + 20, (float) particle.yo);
-    //        MemoryUtil.memPutFloat(start + 24, (float) particle.zo);
-    //        MemoryUtil.memPutFloat(start + 28, particle.oRoll);
-    //        //uv
-    //        MemoryUtil.memPutShort(start + 32, Float.floatToFloat16(particle.getU0()));
-    //        MemoryUtil.memPutShort(start + 34, Float.floatToFloat16(particle.getU1()));
-    //        MemoryUtil.memPutShort(start + 36, Float.floatToFloat16(particle.getV0()));
-    //        MemoryUtil.memPutShort(start + 38, Float.floatToFloat16(particle.getV1()));
-    //        //color
-    //        MemoryUtil.memPutShort(start + 40, Float.floatToFloat16(particle.rCol));
-    //        MemoryUtil.memPutShort(start + 42, Float.floatToFloat16(particle.gCol));
-    //        MemoryUtil.memPutShort(start + 44, Float.floatToFloat16(particle.bCol));
-    //        MemoryUtil.memPutShort(start + 46, Float.floatToFloat16(particle.alpha));
-    //        //size extraLight, uv2
-    //        MemoryUtil.memPutShort(start + 48, Float.floatToFloat16(particle.getQuadSize(0.5f)));
-    //        float x = (float) ((particle.x + particle.xo) * 0.5f);
-    //        float y = (float) ((particle.y + particle.yo) * 0.5f);
-    //        float z = (float) ((particle.z + particle.zo) * 0.5f);
-    //        int xi = Mth.floor(x);
-    //        int yi = Mth.floor(y);
-    //        int zi = Mth.floor(z);
-    //        byte l = (byte) 0xff;
-    //        if (particle instanceof MadParticle madParticle) {
-    //            MemoryUtil.memPutShort(start + 50, Float.floatToFloat16(madParticle.getBloomFactor()));
-    //            if (!forceMaxLight) {
-    //                l = LIGHT_CACHE.getOrCompute(xi, yi, zi, particle);
-    //                l = madParticle.checkEmit(l);
-    //            }
-    //        } else if (TakeOver.RENDER_CUSTOM_LIGHT.contains(particle.getClass())) {
-    //            MemoryUtil.memPutShort(start + 50, DEFAULT_EXTRA_LIGHT);
-    //            if (!forceMaxLight) {
-    //                l = LightCache.compressPackedLight(particle.getLightCoords(partialTicks));
-    //            }
-    //        } else {
-    //            MemoryUtil.memPutShort(start + 50, DEFAULT_EXTRA_LIGHT);
-    //            if (!forceMaxLight) {
-    //                l = LIGHT_CACHE.getOrCompute(xi, yi, zi, particle);
-    //            }
-    //        }
-    //        MemoryUtil.memPutByte(start + 52, l);
-//
-    //        index++;
-    //        start += TICK_VBO_SIZE;
-    //    }
-    //}
 
     void updateTickVBOSingleParticle(SingleQuadParticle particle, int overallIndex) {
         long start = vboAddress + (long) overallIndex * TICK_VBO_SIZE;
@@ -327,6 +269,28 @@ public class NeoInstancedRenderManager {
             index += set.size();
         }
         return CompletableFuture.allOf(futures);
+    }
+
+    void prepareCameraUbo() {
+        var mc = Minecraft.getInstance();
+        var camera = mc.gameRenderer.mainCamera();
+        var cameraPos = camera.position();
+        var cameraRot = camera.rotation();
+        var ubo = cameraCorrectionUbo.currentBuffer().map(false, true);
+        Std140Builder.intoBuffer(ubo.data())
+                .putVec4(cameraRot.x, cameraRot.y, cameraRot.z, cameraRot.w)
+                .putVec4((float) cameraPos.x, (float) cameraPos.y, (float) cameraPos.z, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+        ubo.close();
+    }
+
+    void prepareUniformSampler(RenderPass pass, GpuBufferSlice dynamicUbo) {
+        var mc = Minecraft.getInstance();
+        RenderSystem.bindDefaultUniforms(pass);
+        pass.setUniform("DynamicTransforms", dynamicUbo);
+        pass.setUniform("CameraCorrection", cameraCorrectionUbo.currentBuffer());
+        var texture = mc.getTextureManager().getTexture(usingAtlas);
+        pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+        pass.setUniform("Sampler2", mc.gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
     }
 
     void cleanUp() {

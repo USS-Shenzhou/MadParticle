@@ -1,7 +1,6 @@
 package cn.ussshenzhou.madparticle.particle.render;
 
 import cn.ussshenzhou.madparticle.MadParticleConfig;
-import cn.ussshenzhou.madparticle.util.MultiThreadedEqualObjectOpenHashSetQueue;
 import cn.ussshenzhou.madparticle.particle.MadParticle;
 import cn.ussshenzhou.madparticle.particle.enums.TakeOver;
 import cn.ussshenzhou.madparticle.particle.enums.TranslucentMethod;
@@ -34,8 +33,6 @@ import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-
-import static cn.ussshenzhou.madparticle.particle.render.MultiThreadHelper.*;
 
 /**
  * @author USS_Shenzhou
@@ -119,6 +116,7 @@ public class NeoInstancedRenderManager {
     //-----translucent methods related-----
     final SimpleRenderer simpleRenderer = new SimpleRenderer(this);
     final OitRenderer oitRenderer = new OitRenderer(this);
+    final VanillaOitRenderer vanillaOitRenderer = new VanillaOitRenderer(this);
     //-----oit-----
     //final RenderTarget accum = getDevice().createTexture(
     //        "OIT Accum",
@@ -127,8 +125,8 @@ public class NeoInstancedRenderManager {
     //        )
 
     static {
-        NeoForge.EVENT_BUS.addListener(NeoInstancedRenderManager::checkForceMaxLight);
-        NeoForge.EVENT_BUS.addListener(NeoInstancedRenderManager::renderAtLast);
+        //Must delay listener register to avoid loading class before init GPU
+        NeoForge.EVENT_BUS.register(NeoInstancedRenderManager.class);
         var eboBuffer = BufferUtils.createByteBuffer(6 * 4);
         eboBuffer.putInt(0);
         eboBuffer.putInt(1);
@@ -140,14 +138,17 @@ public class NeoInstancedRenderManager {
     }
 
     @SubscribeEvent
-    public static void renderAtLast(RenderLevelStageEvent.AfterLevel event) {
+    public static void renderClassic(RenderLevelStageEvent.AfterLevel event) {
         if (cn.ussshenzhou.madparticle.MadParticle.irisOn) {
             return;
         }
         var modelViewStack = RenderSystem.getModelViewStack();
         modelViewStack.pushMatrix();
         modelViewStack.mul(event.getModelViewMatrix());
-        forEach(NeoInstancedRenderManager::render);
+        forEach(neoInstancedRenderManager -> {
+            neoInstancedRenderManager.render();
+            neoInstancedRenderManager.cleanUp();
+        });
         modelViewStack.popMatrix();
     }
 
@@ -168,11 +169,15 @@ public class NeoInstancedRenderManager {
             case DEPTH_FALSE -> {
                 simpleRenderer.doRender(mainTarget.getColorTextureView(), mainTarget.getDepthTextureView(), ModRenderPipelines.INSTANCED_COMMON_BLEND);
             }
-            case OIT -> {
+            case WBOIT -> {
                 oitRenderer.doRender(mainTarget.getColorTextureView(), mainTarget.getDepthTextureView());
             }
+            case VANILLA_OIT -> {
+                if (!vanillaOitRenderer.on()) {
+                    oitRenderer.doRender(mainTarget.getColorTextureView(), mainTarget.getDepthTextureView());
+                }
+            }
         }
-        cleanUp();
     }
 
     public void finish() {
@@ -252,25 +257,6 @@ public class NeoInstancedRenderManager {
         MemoryUtil.memPutByte(start + 52, l);
     }
 
-    @SuppressWarnings("unchecked")
-    CompletableFuture<Void> executeUpdate(MultiThreadedEqualObjectOpenHashSetQueue<Particle> particles, VboUpdater updater, PersistentMappedArrayBuffer vbo) {
-        var partialTicks = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        CompletableFuture<Void>[] futures = new CompletableFuture[particles.threads()];
-        int index = 0;
-        long vboAddress = vbo.getNext().getMappedAddress();
-        for (int group = 0; group < futures.length; group++) {
-            @SuppressWarnings("rawtypes")
-            ObjectOpenHashSet set = particles.get(group);
-            int i = index;
-            futures[group] = CompletableFuture.runAsync(
-                    () -> updater.update((ObjectOpenHashSet<SingleQuadParticle>) set, i, vboAddress, partialTicks),
-                    getFixedThreadPool()
-            );
-            index += set.size();
-        }
-        return CompletableFuture.allOf(futures);
-    }
-
     void prepareCameraUbo() {
         var mc = Minecraft.getInstance();
         var camera = mc.gameRenderer.mainCamera();
@@ -299,14 +285,5 @@ public class NeoInstancedRenderManager {
 
     public int getAmount() {
         return amount;
-    }
-
-    @FunctionalInterface
-    public interface VboUpdater {
-        void update(ObjectOpenHashSet<SingleQuadParticle> particles, int startIndex, long frameVBOAddress, float partialTicks);
-    }
-
-    static boolean oitOn() {
-        return ConfigHelper.getConfigRead(MadParticleConfig.class).translucentMethod == TranslucentMethod.OIT;
     }
 }

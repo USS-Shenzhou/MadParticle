@@ -97,7 +97,9 @@
   "gui.mp.de.setting.universal.translucent.false": "深度测试：禁用",
   "gui.mp.de.setting.universal.translucent.false.tooltip": "简单混合。\n适用于相同半透明粒子占多数的场景.\n§7性能影响：§a●●",
   "gui.mp.de.setting.universal.translucent.oit": "WBOIT",
-  "gui.mp.de.setting.universal.translucent.oit.tooltip": "不完全精确的加权混合.\n适用于大多数场景. §6显卡压力略大.§r\n§7性能影响：§e●●●",
+  "gui.mp.de.setting.universal.translucent.oit.tooltip": "不完全精确的加权混合.\n适用于大多数场景.§r\n§7性能影响：§e●●●",
+  "gui.mp.de.setting.universal.translucent.vanilla": "原版OIT",
+  "gui.mp.de.setting.universal.translucent.vanilla.tooltip": "更为精确的混合。\n§6需要开启\"改进透明显示\".§r\n§7性能影响：§c●●●●●",
 
   "gui.mp.de.setting.amount.tooltip": "指定（每种渲染类型所能容纳的）粒子数量上限.",
   "gui.mp.de.setting.real_force.tooltip": "true：总是取消在两倍于视距之外的所有粒子生成.\n§7性能影响：§b●",
